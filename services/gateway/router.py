@@ -126,10 +126,10 @@ def _ensure_runtime_models() -> None:
         _text_engine = None
 
     try:
-        candidate_url = LexicalURLEngine(model_path=str(registry))
+        candidate_url = LexicalURLEngine(model_path=str(registry) if registry.is_dir() else None)
         candidate_url.load_model()
         _url_engine = candidate_url
-        logger.info("Loaded LexicalURLEngine from %s", registry)
+        logger.info("Loaded LexicalURLEngine from %s", candidate_url.model_path)
     except (NotImplementedError, FileNotFoundError):
         _url_engine = None
     except Exception as exc:

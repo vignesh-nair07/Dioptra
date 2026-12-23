@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import AsyncGenerator
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from services.gateway.router import router
@@ -29,6 +30,21 @@ def create_app() -> FastAPI:
     )
     if _STATIC_DIR.is_dir():
         app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> dict[str, str]:
+        return {
+            "service": "dioptra-gateway",
+            "status": "ok",
+            "health": "/api/v1/health",
+            "docs": "/docs",
+            "icon": "/static/dioptra-icon.png",
+        }
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    async def favicon() -> FileResponse:
+        return FileResponse(_STATIC_DIR / "dioptra-icon-128.png", media_type="image/png")
+
     app.include_router(router)
     return app
 
