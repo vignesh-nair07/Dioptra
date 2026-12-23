@@ -18,3 +18,5 @@ services:
         value: "0.35"
       - key: P_BLOCK
         value: "0.85"
+      - key: DIOPTRA_TEXT_WEIGHTS_URL
+        value: https://github.com/vignesh-nair07/Dioptra/releases/download/weights-v1/text_engine.tar.gz

@@ -60,6 +60,7 @@ playwright/.cache/
 *.model
 services/**/weights/*
 !services/**/weights/.gitkeep
+!services/models/weights/meta_fusion.json
 
 # IDEs & OS
 .DS_Store

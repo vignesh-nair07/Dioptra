@@ -1,0 +1,38 @@
+{
+  "data_label": "SYNTHETIC_PAIRED",
+  "weights": {
+    "email": 1.0,
+    "url": 1.0,
+    "dom": 1.0
+  },
+  "calibrators": {
+    "email": {
+      "coef": 6.802000718111251,
+      "intercept": -3.53537805084129
+    },
+    "url": {
+      "coef": 5.256971959988787,
+      "intercept": -3.14179101217075
+    },
+    "dom": {
+      "coef": 4.723643220508834,
+      "intercept": -2.2364037817897744
+    }
+  },
+  "meta_coefficients": {
+    "beta_0": -1.3369902382487253,
+    "beta_email": 4.632675302810182,
+    "beta_url": 2.2240409475551637,
+    "beta_dom": 2.2361137475312876,
+    "beta_m_email": -3.064983695422339,
+    "beta_m_url": -1.2938979916073459,
+    "beta_m_dom": -1.5318152483683096,
+    "gamma": 3.2146270235968655
+  },
+  "provenance": {
+    "url_dom_source": "Genuinely paired on phreshphish_test_000.parquet (993 valid URLs / 1000 DOMs)",
+    "text_source": "results/text_engine_test_preds.csv (DistilBERT INT8 ONNX held-out test set)",
+    "pairing_method": "Class-stratified synthetic cross-modality pairing with balanced missing-modality dropout",
+    "seed": 42
+  }
+}

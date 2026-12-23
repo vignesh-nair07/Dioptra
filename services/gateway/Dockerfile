@@ -18,6 +18,14 @@ RUN pip install --no-cache-dir -e . \
 COPY core/ core/
 COPY services/ services/
 
+# Download Tier-1A INT8 ONNX text engine bundle at build time (no PyTorch needed).
+# Pass --build-arg DIOPTRA_TEXT_WEIGHTS_URL="" to skip downloading in offline builds.
+ARG DIOPTRA_TEXT_WEIGHTS_URL="https://github.com/vignesh-nair07/Dioptra/releases/download/weights-v1/text_engine.tar.gz"
+RUN if [ -n "$DIOPTRA_TEXT_WEIGHTS_URL" ]; then \
+      mkdir -p services/models/weights/text_engine && \
+      curl -fsSL "$DIOPTRA_TEXT_WEIGHTS_URL" | tar -xz -C services/models/weights/text_engine; \
+    fi
+
 EXPOSE 8000
 
 CMD ["sh", "-c", "uvicorn services.gateway.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
