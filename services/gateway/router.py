@@ -244,19 +244,19 @@ def _store_verdict(scan_id: str, verdict: Verdict) -> None:
 
 
 def _load_verdict(scan_id: str) -> Verdict | None:
-    """Look up latest Verdict by scan_id from memory or Redis."""
-    cached = _verdict_store.get(scan_id)
-    if cached is not None:
-        return cached
+    """Look up latest Verdict by scan_id, preferring Redis over local memory to avoid stale Tier-1 reads."""
     client = _get_redis_client()
     if client is not None:
         try:
             raw = client.get(f"dioptra:verdict:{scan_id}")
             if raw:
-                return Verdict.model_validate_json(raw)
+                verdict = Verdict.model_validate_json(raw)
+                _verdict_store[scan_id] = verdict
+                _verdict_store.move_to_end(scan_id)
+                return verdict
         except Exception:
             pass
-    return None
+    return _verdict_store.get(scan_id)
 
 
 def _build_callback_url() -> str:
@@ -352,7 +352,7 @@ async def health_check() -> dict[str, Any]:
     }
 
 
-@router.get("/scan/{scan_id}", response_model=Verdict)
+@router.get("/scan/{scan_id:path}", response_model=Verdict)
 async def get_scan_verdict(scan_id: str) -> Verdict:
     """Retrieve the latest Tier-1 or re-fused Tier-2 Verdict for a given scan_id."""
     verdict = _load_verdict(scan_id)

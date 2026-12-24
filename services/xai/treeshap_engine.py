@@ -30,7 +30,8 @@ def _load_lgbm_booster(path: Path) -> Any:
         return None
     import lightgbm as lgb
 
-    return lgb.Booster(model_file=str(path))
+    # Load via model_str so Python normalizes CRLF -> LF on Windows checkouts
+    return lgb.Booster(model_str=path.read_text(encoding="utf-8"))
 
 
 def _compute_tree_shap(

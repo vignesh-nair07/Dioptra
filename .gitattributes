@@ -1,0 +1,3 @@
+# LightGBM text model artifacts must retain LF line endings on Windows checkout;
+# CRLF (\r\n) causes LightGBM's C++ Booster parser to abort.
+services/**/artifacts/*.txt text eol=lf

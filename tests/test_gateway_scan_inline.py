@@ -295,3 +295,35 @@ async def test_health_exposes_engine_status_and_scan_get_endpoint():
         polled = await client.get("/api/v1/scan/%3Cpoll-test-001@example.com%3E")
         assert polled.status_code == 200
         assert polled.json()["scan_id"] == verdict["scan_id"]
+
+
+@pytest.mark.asyncio
+async def test_scan_get_supports_slash_in_message_id_and_prefers_redis(monkeypatch):
+    """GET /api/v1/scan/{scan_id} must handle '/' in RFC 5322 Message-IDs and prefer newer Redis verdicts."""
+    from core.schemas import Verdict
+    from services.gateway import router as router_mod
+
+    scan_id = "<batch/42@corp.example>"
+    stale_t1 = Verdict(status=VerdictStatus.AMBIGUOUS, p_fused=0.55, tier=1, scan_id=scan_id)
+    fresh_t2 = Verdict(status=VerdictStatus.BLOCK, p_fused=0.94, tier=2, scan_id=scan_id)
+
+    router_mod._verdict_store[scan_id] = stale_t1
+
+    class _FakeRedis:
+        def get(self, key: str) -> str | None:
+            if key == f"dioptra:verdict:{scan_id}":
+                return fresh_t2.model_dump_json()
+            return None
+
+    monkeypatch.setattr(router_mod, "_get_redis_client", lambda: _FakeRedis())
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.get(f"/api/v1/scan/{scan_id}")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["tier"] == 2
+        assert data["status"] == VerdictStatus.BLOCK.value
+        assert data["p_fused"] == 0.94
+    finally:
+        router_mod._verdict_store.pop(scan_id, None)

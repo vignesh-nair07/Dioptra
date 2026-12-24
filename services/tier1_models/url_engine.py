@@ -509,7 +509,8 @@ class LexicalURLEngine:
 
         import lightgbm as lgb
 
-        booster = lgb.Booster(model_file=str(self.model_path))
+        # Load via model_str so Python normalizes CRLF -> LF on Windows checkouts
+        booster = lgb.Booster(model_str=self.model_path.read_text(encoding="utf-8"))
 
         meta_path = self.model_path.with_name(f"{self.model_path.stem}_meta.json")
         metadata: dict[str, Any] = {}
